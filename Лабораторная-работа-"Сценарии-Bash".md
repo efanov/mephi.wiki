@@ -10,19 +10,19 @@
 
 Для редактирования сценариев можно использовать один из следующих редакторов с подсветкой синтаксиса:
 
-- vim
-- gedit
-- mousepad
-- geany
-- mcedit
+* vim
+* gedit
+* mousepad
+* geany
+* mcedit
 
 При выполнении данной работы рекомендуется использовать редактор vim, которым можно пользоваться даже в случаях, когда работа в графической среде невозможна - например, при входе по ssh.
 
 ### Материалы для подготовки
 
-https://learnxinyminutes.com/docs/ru-ru/bash-ru/
-http://www.opennet.ru/docs/RUS/bash_scripting_guide/
-http://www.commandlinefu.com/commands/browse
+* https://learnxinyminutes.com/docs/ru-ru/bash-ru/
+* http://www.opennet.ru/docs/RUS/bash_scripting_guide/
+* http://www.commandlinefu.com/commands/browse
 
 ### Ваш первый сценарий
 
