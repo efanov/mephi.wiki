@@ -23,6 +23,7 @@
 * https://learnxinyminutes.com/docs/ru-ru/bash-ru/
 * http://www.opennet.ru/docs/RUS/bash_scripting_guide/
 * http://www.commandlinefu.com/commands/browse
+* https://gist.github.com/LeCoupa/122b12050f5fb267e75f
 
 ### Ваш первый сценарий
 
