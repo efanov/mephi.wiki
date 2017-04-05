@@ -87,6 +87,27 @@
 ## Управление файлами
 
 * Классы объектов файловой системы. Назначение контекста файлам. Наследование по умолчанию. Переход типа. Копирование и перемещение файла внутри и за пределы файловой системы.
+* Контекст файловой системы. Назначение контекста при монтировании файловой системы. Опиции команды mount: context и defcontext.
+
+
+Список регулярных выражений, задающих контесты безопасности файлов.
+# cat /etc/selinux/targeted/contexts/files/file_contexts.homedirs
+* Определение контекстов с помощью регулярных выражений. Файлы /etc/selinux/targeted/contexts/files/file_contexts.*.
+
+Вывести список:
+# semanage fcontext -l
+* Пример:
+
+        # semanage fcontext -l
+        Контекст файла SELinux                     тип                Контекст
+        
+        /.*                                        all files          system_u:object_r:default_t:s0 
+        /[^/]+                                     regular file       system_u:object_r:etc_runtime_t:s0 
+        /a?quota\.(user|group)                     regular file       system_u:object_r:quota_db_t:s0 
+        /mnt(/[^/]*)?                              symbolic link      system_u:object_r:mnt_t:s0 
+        /mnt(/[^/]*)?                              directory          system_u:object_r:mnt_t:s0 
+        ...
+
 * Пример:
 
         $ sesearch -T -s httpd_t -t var_log_t
@@ -106,20 +127,6 @@
 
 * Изменение контекста файла. Временное изменение контекста файла. Команда chcon.
 * Резервные копии. Сохранение и восстановление расширенных атрибутов.
-* Контекст файловой системы. Назначение контекста при монтировании файловой системы. Опиции команды mount: context и defcontext.
-* Определение контекстов с помощью регулярных выражений. Файлы /etc/selinux/targeted/contexts/files/file_contexts.*.
-* Пример:
-
-        # semanage fcontext -l
-        Контекст файла SELinux                     тип                Контекст
-        
-        /.*                                        all files          system_u:object_r:default_t:s0 
-        /[^/]+                                     regular file       system_u:object_r:etc_runtime_t:s0 
-        /a?quota\.(user|group)                     regular file       system_u:object_r:quota_db_t:s0 
-        /mnt(/[^/]*)?                              symbolic link      system_u:object_r:mnt_t:s0 
-        /mnt(/[^/]*)?                              directory          system_u:object_r:mnt_t:s0 
-        ...
-
 * Изменение контекста файла (постоянное). Команда semanage fcontext.
 
 ## Аудит
