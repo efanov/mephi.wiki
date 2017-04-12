@@ -33,9 +33,11 @@
 
 ## Состояние системы
 
-Утилита **sestatus** предназначена для просмотра статуса системы, использующей SELinux. Она показывает информацию о том, включен ли SELinux в целом, загруженную  политику, а также в каком режиме система - режиме блокировок (enforcing mode) или режиме предупреждений (permissive mode).
+Информацию о состоянии системы можно получить различными способами.
 
-1. Выведите состояние системы.
+Утилита **sestatus** предназначена для просмотра состояния (статуса) системы, использующей SELinux. Она показывает информацию о том, включен ли SELinux в целом, загруженную  политику, а также в каком режиме система - режиме блокировок (enforcing mode) или режиме предупреждений (permissive mode).
+
+1. Выведите информацию о состоянии системы с помощью команд getenforce и sestatus. 
 
         $ sestatus 
         SELinux status:                 enabled
@@ -47,8 +49,15 @@
         Policy MLS status:              enabled
         Policy deny_unknown status:     allowed
         Max kernel policy version:      28
+        $ getenforce
+        Enforcing
+        $ cat /sys/fs/selinux/enforce
+        1
 
-* Режимы работы disabled, permissive, enforcing. Конфигурационный файл /etc/selinux/config. Получение информации с помощью команд getenforce и sestatus. Изменение режима: setenforce 1, echo 1 > /sys/fs/selinux/enforce. Параметры сборки ядра (CONFIG_SECURITY_SELINUX_DEVELOP, CONFIG_SECURITY_SELINUX_BOOTPARAM).
+1. Изучите различные режимы работы SELinux: disabled, permissive, enforcing. Для этого изменяйте конфигурационный файл /etc/selinux/config, перезагружайтесь и наблюдайте изменения.
+
+1. Изучите способы изменения режима работы SELinux: setenforce 1, echo 1 > /sys/fs/selinux/enforce.
+1. Изучите параметры сборки ядра (CONFIG_SECURITY_SELINUX_DEVELOP, CONFIG_SECURITY_SELINUX_BOOTPARAM).
 
 ## Политика безопасности
 
@@ -77,26 +86,22 @@
         Netifcon:            0    Nodecon:             0
         Permissives:         1    Polcap:              2
 
-1. Выведите информацию о классе file и видах доступа. Сколько видов доступа?
+## Управление файлами
+
+1. Изучите классы объектов файловой системы. Выведите информацию о классе **file** и видах доступа. Сколько видов доступа?
 
         # seinfo -cfile -x
         file
            append
         ...
 
-## Управление файлами
+1. Выведите информацию для классов **dir**, **blk_file**, **chr_file**, **lnk_file**, **fifo_file**, **sock_file**, **filesystem**.
 
-* Классы объектов файловой системы. Назначение контекста файлам. Наследование по умолчанию. Переход типа. Копирование и перемещение файла внутри и за пределы файловой системы.
-* Контекст файловой системы. Назначение контекста при монтировании файловой системы. Опиции команды mount: context и defcontext.
+1. Определение контекстов с помощью регулярных выражений. Файлы /etc/selinux/targeted/contexts/files/file_contexts.*. Изучите список регулярных выражений, задающих контесты безопасности файлов.
 
+        # cat /etc/selinux/targeted/contexts/files/file_contexts.homedirs
 
-Список регулярных выражений, задающих контесты безопасности файлов.
-# cat /etc/selinux/targeted/contexts/files/file_contexts.homedirs
-* Определение контекстов с помощью регулярных выражений. Файлы /etc/selinux/targeted/contexts/files/file_contexts.*.
-
-Вывести список:
-# semanage fcontext -l
-* Пример:
+1. Выведите список регулярных выражений:
 
         # semanage fcontext -l
         Контекст файла SELinux                     тип                Контекст
@@ -108,12 +113,13 @@
         /mnt(/[^/]*)?                              directory          system_u:object_r:mnt_t:s0 
         ...
 
-* Пример:
+1. Изучите назначение контекста файлам. Наследование по умолчанию. Создайте новый файл. Определите его контекст. Определите контекст каталога, в котором был создан файл.
+
+1. Изучите правила перехода типа для файлов на примере web-сервера.
 
         $ sesearch -T -s httpd_t -t var_log_t
         Found 1 semantic te rules:
            type_transition httpd_t var_log_t : file httpd_log_t; 
-        
         $ sesearch -T -s httpd_t -t tmp_t
         Found 4 semantic te rules:
            type_transition httpd_t tmp_t : file httpd_tmp_t; 
@@ -125,9 +131,11 @@
         type_transition httpd_t tmp_t : file krb5_host_rcache_t "HTTP_48"; 
         type_transition httpd_t tmp_t : file krb5_host_rcache_t "HTTP_23";
 
-* Изменение контекста файла. Временное изменение контекста файла. Команда chcon.
-* Резервные копии. Сохранение и восстановление расширенных атрибутов.
-* Изменение контекста файла (постоянное). Команда semanage fcontext.
+1. Копирование и перемещение файла внутри и за пределы файловой системы.
+1. Контекст файловой системы. Назначение контекста при монтировании файловой системы. Опиции команды mount: context и defcontext.
+1. Изменение контекста файла. Временное изменение контекста файла. Команда chcon.
+1. Резервные копии. Сохранение и восстановление расширенных атрибутов.
+1. Изменение контекста файла (постоянное). Команда semanage fcontext.
 
 ## Аудит
 
