@@ -150,4 +150,4 @@
 1. [Demystifying SELinux: WTF is it saying?](https://conferences.oreilly.com/oscon/oscon2013/public/schedule/detail/29473)
 1. [Demystifying SELinux Part II: Who’s Policy Is It Anyway?](http://conferences.oreilly.com/oscon/oscon2014/public/schedule/detail/34773) [видео](https://www.youtube.com/watch?v=3YMSG-lfPfg)
 1. [SELinux Sandbox](https://people.redhat.com/tscherf/articles/lm_en_selinux.pdf)
-1. [SELinux Coloring Book](https://people.redhat.com/duffy/selinux/selinux-coloring-book_A4-Stapled.pdf)
+1. [SELinux Coloring Book](https://people.redhat.com/duffy/selinux/selinux-coloring-book_A4-Stapled.pdf) ([в виде статьи](https://opensource.com/business/13/11/selinux-policy-guide))
