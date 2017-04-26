@@ -133,9 +133,10 @@
 
 1. Копирование и перемещение файла внутри и за пределы файловой системы.
 1. Контекст файловой системы. Назначение контекста при монтировании файловой системы. Опиции команды mount: context и defcontext.
-1. Изменение контекста файла. Временное изменение контекста файла. Команда chcon.
+1. Изменение контекста файла. Временное изменение контекста файла. [Команда chcon](https://docs.fedoraproject.org/ru-RU/Fedora/13/html/Security-Enhanced_Linux/sect-Security-Enhanced_Linux-Working_with_SELinux-SELinux_Contexts_Labeling_Files.html).
 1. Резервные копии. Сохранение и восстановление расширенных атрибутов.
-1. Изменение контекста файла (постоянное). Команда semanage fcontext.
+1. Изменение контекста файла (постоянное). Команда [semanage fcontext](https://docs.fedoraproject.org/ru-RU/Fedora/13/html/Security-Enhanced_Linux/sect-Security-Enhanced_Linux-SELinux_Contexts_Labeling_Files-Persistent_Changes_semanage_fcontext.html).
+1. [Переключатели](https://docs.fedoraproject.org/ru-RU/Fedora/13/html/Security-Enhanced_Linux/sect-Security-Enhanced_Linux-Working_with_SELinux-Booleans.html) (booleans). Команды setsebool, getsebool, semanage boolean.
 
 ## Аудит
 
@@ -143,8 +144,10 @@
 Пример: ausearch -m avc -ts recent. 
 Правило dontaudit. 
 Пример: seinfo | grep -E '(dontaudit|allow)'.
+Команда audit2allow.
 
 # Литература
+1. [Документация по SELinux на русском языке](https://docs.fedoraproject.org/ru-RU/Fedora/13/html/Security-Enhanced_Linux/index.html)
 1. [Официальный сайт SELinux](https://selinuxproject.org/page/Main_Page)
 1. [SECURITY ENHANCED LINUX FOR MERE MORTALS](http://people.redhat.com/tcameron/Summit2015/selinux/cameron-selinux-summit_2015.pdf) [видео](https://www.youtube.com/watch?v=cNoVgDqqJmM)
 1. [Demystifying SELinux: WTF is it saying?](https://conferences.oreilly.com/oscon/oscon2013/public/schedule/detail/29473)
