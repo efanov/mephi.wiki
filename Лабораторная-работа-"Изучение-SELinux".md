@@ -148,6 +148,7 @@
 
 # Литература
 1. [Документация по SELinux на русском языке](https://docs.fedoraproject.org/ru-RU/Fedora/13/html/Security-Enhanced_Linux/index.html)
+1. [Видеолекция по SELinux](https://www.youtube.com/watch?v=JZH42p6d8_A)
 1. [Официальный сайт SELinux](https://selinuxproject.org/page/Main_Page)
 1. [SELinux HowTos](https://wiki.centos.org/HowTos/SELinux)
 1. [SECURITY ENHANCED LINUX FOR MERE MORTALS](http://people.redhat.com/tcameron/Summit2015/selinux/cameron-selinux-summit_2015.pdf) [видео](https://www.youtube.com/watch?v=cNoVgDqqJmM)
