@@ -21,7 +21,7 @@
         $ uname -r
         3.10.0-514.16.1.el7.x86_64
         $ rpmdev-setuptree
-        $ wget http://vault.centos.org/7.3.1611/updates/Source/SPackages/kernel-3.10.0-514.16.1.el7.centos.plus.src.rpm
+        $ yumdownloader --source kernel
         $ rpm -i kernel-3.10.0-514.16.1.el7.centos.plus.src.rpm
         $ ls rpmbuild/SPECS/
         kernel.spec
