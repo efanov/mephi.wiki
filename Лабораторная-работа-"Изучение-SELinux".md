@@ -15,7 +15,7 @@
 # Задание
 
 ## Использование SELinux
-1. Определите, использует ли данная программа систему SELinux, или нет. Например:
+1. Определите, использует ли данная программа систему SELinux, или нет:
 
         $ ldd /bin/ls | grep selinux
         	libselinux.so.1 => /lib64/libselinux.so.1 (0x00007f13a075c000)
@@ -27,9 +27,65 @@
         $ ls -l /etc/selinux/targeted/
 
 ## Конфигурационные файлы
-1. Изучите формат конфигурационного файла.
+1. Изучите содержимое конфигурационного файла:
 
         $ vi /etc/selinux/config
+
+## Изучите метки файлов, процессов и сетевых портов:
+1. Изучите :
+
+$ ls -Z /etc
+...
+drwxr-x---. root root    system_u:object_r:auditd_etc_t:s0 audit
+-rw-r--r--. root root    system_u:object_r:etc_t:s0       bashrc
+-rw-r--r--. root root    system_u:object_r:etc_t:s0       fstab
+-rw-r--r--. root root    system_u:object_r:passwd_file_t:s0 group
+-rw-r--r--. root root    system_u:object_r:hostname_etc_t:s0 hostname
+-rw-r--r--. root root    system_u:object_r:net_conf_t:s0  hosts
+drwxr-xr-x. root root    system_u:object_r:httpd_config_t:s0 httpd
+-rw-r--r--. root root    system_u:object_r:etc_t:s0       login.defs
+drwxr-xr-x. root root    system_u:object_r:etc_t:s0       pam.d
+-rw-r--r--. root root    system_u:object_r:passwd_file_t:s0 passwd
+-rw-r--r--. root root    system_u:object_r:net_conf_t:s0  resolv.conf
+-rw-------. root root    system_u:object_r:etc_runtime_t:s0 securetty
+drwxr-xr-x. root root    system_u:object_r:etc_t:s0       security
+drwxr-xr-x. root root    system_u:object_r:selinux_config_t:s0 selinux
+----------. root root    system_u:object_r:shadow_t:s0    shadow
+-r--r-----. root root    system_u:object_r:etc_t:s0       sudoers
+drwxr-x---. root root    system_u:object_r:etc_t:s0       sudoers.d
+drwxr-xr-x. root root    system_u:object_r:etc_t:s0       systemd
+drwxr-xr-x. root root    system_u:object_r:targetd_etc_rw_t:s0 target
+drwxr-xr-x. root root    system_u:object_r:etc_t:s0       yum
+-rw-r--r--. root root    system_u:object_r:etc_t:s0       yum.conf
+drwxr-xr-x. root root    system_u:object_r:system_conf_t:s0 yum.repos.d
+...
+
+        $ ls -Z /bin/passwd /sbin/useradd 
+        -rwsr-xr-x. root root system_u:object_r:passwd_exec_t:s0  /bin/passwd
+        -rwxr-x---. root root system_u:object_r:useradd_exec_t:s0 /sbin/useradd
+
+
+        $ ps Zaux
+        LABEL                           USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+        system_u:system_r:init_t:s0     root         1  0.0  0.1 194328  5300 ?        Ss   апр19   0:06 /usr/lib/systemd/systemd --switched-root --sys
+        system_u:system_r:kernel_t:s0   root         2  0.0  0.0      0     0 ?        S    апр19   0:00 [kthreadd]
+        ...
+        system_u:system_r:syslogd_t:s0  root      2086  0.0  0.1  40564  5820 ?        Ss   апр19   0:02 /usr/lib/systemd/systemd-journald
+        ...
+        system_u:system_r:auditd_t:s0   root      4566  0.0  0.0  55520   536 ?        S<sl апр19   0:00 /sbin/auditd
+        ...
+        system_u:system_r:systemd_logind_t:s0 root 4640 0.0  0.0  26452  1700 ?        Ss   апр19   0:01 /usr/lib/systemd/systemd-logind
+
+        $ ps Zaux | grep ' passwd'
+        unconfined_u:unconfined_r:passwd_t:s0-s0:c0.c1023 root 16478 0.0  0.0 219324 2944 pts/0 S+ 01:36   0:00 passwd
+
+        $ sudo netstat -Ztulpen
+        Active Internet connections (only servers)
+        Proto Recv-Q Send-Q Local Address           Foreign Address         State       User       Inode      PID/Program name     Security Context                                 
+        tcp        0      0 0.0.0.0:111             0.0.0.0:*               LISTEN      0          31617      1/systemd            system_u:system_r:init_t:s0                       
+        tcp        0      0 192.168.122.1:53        0.0.0.0:*               LISTEN      0          45850      6010/dnsmasq         system_u:system_r:dnsmasq_t:s0-s0:c0.c1023        
+        tcp        0      0 0.0.0.0:22              0.0.0.0:*               LISTEN      0          44180      5793/sshd            system_u:system_r:sshd_t:s0-s0:c0.c1023           
+        ...
 
 ## Состояние системы
 
@@ -59,11 +115,62 @@
 1. Изучите способы изменения режима работы SELinux: setenforce 1, echo 1 > /sys/fs/selinux/enforce.
 1. Изучите параметры сборки ядра (CONFIG_SECURITY_SELINUX_DEVELOP, CONFIG_SECURITY_SELINUX_BOOTPARAM).
 
+
+## Переключатели
+1. Изучите содержимое конфигурационного файла:
+
+        $ getsebool -a | grep httpd
+httpd_anon_write --> off
+httpd_builtin_scripting --> on
+httpd_can_check_spam --> off
+httpd_can_connect_ftp --> off
+httpd_can_connect_ldap --> off
+httpd_can_connect_mythtv --> off
+httpd_can_connect_zabbix --> off
+httpd_can_network_connect --> off
+httpd_can_network_connect_cobbler --> off
+httpd_can_network_connect_db --> off
+httpd_can_network_memcache --> off
+httpd_can_network_relay --> off
+httpd_can_sendmail --> off
+httpd_dbus_avahi --> off
+httpd_dbus_sssd --> off
+httpd_dontaudit_search_dirs --> off
+httpd_enable_cgi --> on
+httpd_enable_ftp_server --> off
+httpd_enable_homedirs --> off
+httpd_execmem --> off
+httpd_graceful_shutdown --> on
+httpd_manage_ipa --> off
+httpd_mod_auth_ntlm_winbind --> off
+httpd_mod_auth_pam --> off
+httpd_read_user_content --> off
+httpd_run_ipa --> off
+httpd_run_preupgrade --> off
+httpd_run_stickshift --> off
+httpd_serve_cobbler_files --> off
+httpd_setrlimit --> off
+httpd_ssi_exec --> off
+httpd_sys_script_anon_write --> off
+httpd_tmp_exec --> off
+httpd_tty_comm --> off
+httpd_unified --> off
+httpd_use_cifs --> off
+httpd_use_fusefs --> off
+httpd_use_gpg --> off
+httpd_use_nfs --> off
+httpd_use_openstack --> off
+httpd_use_sasl --> off
+httpd_verify_dns --> off
+
+
+
+
 ## Политика безопасности
 
 1. Выведите информацию о политике безопасности.
 
-Утилита **seinfo** позволяет пользователю выполнять запросы к компонентам базы данных политики SELinux.
+Утилита **seinfo** позволяет пользователю выполнять запросы к политике SELinux.
 
         # seinfo 
         
