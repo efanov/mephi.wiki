@@ -1,3 +1,5 @@
+```sh
+
 yum install httpd -y
 systemctl start httpd.service
 systemctl enable httpd.service
@@ -13,19 +15,20 @@ ls -Z
 # change root dir
 mkdir /web
 vi /etc/httpd/conf/httpd.conf
-DocumentRoot
-Directory
+# DocumentRoot
+# Directory
 systemctl restart httpd.service
-Create new test in new dir
-vi /web/test.html
+# Create new test in new dir
+echo 'New document root' > /web/index.html
 ls -Z
-default_t
+# default_t
 
 cat /var/log/messages
 sealert -l число
 
 
 semanage fcontext -a -t httpd_sys_content_t "/web(/.*)?"
-restorecon -R -v /web
+restorecon -Rv /web
 ls -Z
 getsebool -a | grep httpd
+```
