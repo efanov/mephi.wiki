@@ -30,5 +30,18 @@ sealert -l число
 semanage fcontext -a -t httpd_sys_content_t "/web(/.*)?"
 restorecon -Rv /web
 ls -Z
+
 getsebool -a | grep httpd
+
+# vi /etc/httpd/conf.d/userdir.conf
+# grep '^ *UserDir' /etc/httpd/conf.d/userdir.conf
+# UserDir public_html
+systemctl restart httpd.service
+$ mkdir -/public_html
+$ echo 'Home directories' > ~/public_html/index.html
+# change perms
+$ chmod 711 ~
+# http://localhost/~user1/index.html
+# getsebool -a | grep home
+# setsebool -P httpd_enable_homedirs on
 ```
