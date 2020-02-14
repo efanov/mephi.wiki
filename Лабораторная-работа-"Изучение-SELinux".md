@@ -122,11 +122,11 @@
         httpd_read_user_content --> off
         ...
 
-## Политика безопасности
+## Изучение политики безопасности
 
-1. Выведите информацию о политике безопасности.
+Утилита **seinfo** предназначена для вывода информации о различных компонентах политики безопасности.
 
-Утилита **seinfo** позволяет пользователю выполнять запросы к политике SELinux.
+1. Выведите общую информацию о политике безопасности.
 
         # seinfo 
         
@@ -149,8 +149,6 @@
         Netifcon:            0    Nodecon:             0
         Permissives:         1    Polcap:              2
 
-## Управление файлами
-
 1. Изучите классы объектов файловой системы. Выведите информацию о классе **file** и видах доступа. Сколько видов доступа?
 
         # seinfo -cfile -x
@@ -158,7 +156,58 @@
            append
         ...
 
-1. Выведите информацию для классов **dir**, **blk_file**, **chr_file**, **lnk_file**, **fifo_file**, **sock_file**, **filesystem**.
+#### для Fedora 31
+
+```sh
+# seinfo --class | grep file
+   blk_file
+   chr_file
+   fifo_file
+   file
+   filesystem
+   lnk_file
+   sock_file
+# seinfo --class file -x
+
+Classes: 1
+   class file
+inherits file
+{
+	execute_no_trans
+	execmod
+	open
+	audit_access
+	entrypoint
+}
+# seinfo --common file -x
+
+Commons: 1
+   common file
+{
+	setattr
+	append
+	swapon
+	execute
+	lock
+	quotaon
+	unlink
+	write
+	read
+	getattr
+	rename
+	relabelto
+	mounton
+	map
+	ioctl
+	link
+	relabelfrom
+	create
+}
+```
+
+1. Изучите виды доступа других классов: **dir**, **blk_file**, **chr_file**, **lnk_file**, **fifo_file**, **sock_file**, **filesystem**.
+
+## Управление контекстами безопасности файлов
 
 1. Определение контекстов с помощью регулярных выражений. Файлы /etc/selinux/targeted/contexts/files/file_contexts.*. Изучите список регулярных выражений, задающих контесты безопасности файлов.
 
