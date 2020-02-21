@@ -41,9 +41,6 @@
         -rw-r--r--. root root    system_u:object_r:etc_t:s0       login.defs
         drwxr-xr-x. root root    system_u:object_r:etc_t:s0       pam.d
         -rw-r--r--. root root    system_u:object_r:passwd_file_t:s0 passwd
-        -rw-r--r--. root root    system_u:object_r:net_conf_t:s0  resolv.conf
-        -rw-------. root root    system_u:object_r:etc_runtime_t:s0 securetty
-        drwxr-xr-x. root root    system_u:object_r:etc_t:s0       security
         drwxr-xr-x. root root    system_u:object_r:selinux_config_t:s0 selinux
         ----------. root root    system_u:object_r:shadow_t:s0    shadow
         -r--r-----. root root    system_u:object_r:etc_t:s0       sudoers
@@ -88,7 +85,7 @@
 
 Информацию о состоянии системы можно получить различными способами.
 
-Утилита **sestatus** предназначена для просмотра состояния SELinux-системы. Она показывает информацию о том, включен ли SELinux в целом, загруженную  политику, а также в каком режиме система - боевом режиме (enforcing) или режиме отладки (permissive).
+Утилита **sestatus** выводит информацию о режиме работы SELinux, о текущей политике безопасности, об основных каталогах.
 
 1. Выведите информацию о состоянии системы с помощью команд getenforce и sestatus. 
 
@@ -124,7 +121,7 @@
 
 ## Изучение политики безопасности
 
-Утилита **seinfo** предназначена для вывода информации о различных компонентах политики безопасности.
+Утилита **seinfo** выводит информацию о политике безопасности, о классах объектов и видах доступа.
 
 1. Выведите общую информацию о политике безопасности.
 
@@ -205,13 +202,15 @@ Commons: 1
 }
 ```
 
-1. Изучите виды доступа других классов: **dir**, **blk_file**, **chr_file**, **lnk_file**, **fifo_file**, **sock_file**, **filesystem**.
+1. Изучите виды доступа для других классов: **dir**, **blk_file**, **chr_file**, **lnk_file**, **fifo_file**, **sock_file**, **filesystem**.
 
 ## Управление контекстами безопасности файлов
 
+Утилита **semanage** предназначена для управления политикой безопасности (контекстами файлов и сетевых портов, буленами, пользователями и ролями и др.).
+
 1. Определение контекстов с помощью регулярных выражений. Файлы /etc/selinux/targeted/contexts/files/file_contexts.*. Изучите список регулярных выражений, задающих контесты безопасности файлов.
 
-        # cat /etc/selinux/targeted/contexts/files/file_contexts.homedirs
+        $ grep 'httpd_.*_t' /etc/selinux/targeted/contexts/files/file_contexts
 
 1. Выведите список регулярных выражений:
 
@@ -232,7 +231,11 @@ Commons: 1
 1. Резервные копии. Сохранение и восстановление расширенных атрибутов.
 1. Изменение контекста файла (постоянное). Команда [semanage fcontext](https://docs.fedoraproject.org/ru-RU/Fedora/13/html/Security-Enhanced_Linux/sect-Security-Enhanced_Linux-SELinux_Contexts_Labeling_Files-Persistent_Changes_semanage_fcontext.html).
 
-## Переход типа
+## Переходы
+
+Утилита **sesearch** выводит информацию о правилах политики безопасности.
+
+### Переход типа
 
 1. Изучите правила перехода типа для файлов на примере web-сервера.
 
@@ -246,40 +249,36 @@ Commons: 1
            type_transition httpd_t tmp_t : lnk_file httpd_tmp_t; 
            type_transition httpd_t tmp_t : sock_file httpd_tmp_t; 
         
-        Found 2 named file transition filename_trans:
-        type_transition httpd_t tmp_t : file krb5_host_rcache_t "HTTP_48"; 
-        type_transition httpd_t tmp_t : file krb5_host_rcache_t "HTTP_23";
-
-## Переход домена
+### Переход домена
 
 Рассмотрим механизм перехода (изменения) домена на примере смены пользователем своего пароля с помощью команды **passwd**.
 
-### Разрешение изменить пароль
+#### Разрешение процессу в домене **passwd_t** изменить файл с типом **shadow_t**
 
-        # sesearch -A -s passwd_t -t shadow_t -c file
-           allow passwd_t shadow_t : file { ioctl read write create getattr setattr lock relabelfrom relabelto append map unlink link rename open } ;
+        $ sesearch --allow --source passwd_t --target shadow_t --class file
+        allow passwd_t shadow_t:file { append create getattr ioctl link lock map open read relabelfrom relabelto rename setattr unlink write };
 
-### Условия для выполнения перехода домена
+#### Условия для выполнения перехода домена
 
 1. Новый домен процесса имеет право **entrypoint** к типу исполняемого файла (запускаемой программы). Пример:
 
         # sesearch -A -s passwd_t -t passwd_exec_t -c file
-           allow passwd_t passwd_exec_t : file { ioctl read getattr lock map execute execute_no_trans entrypoint open } ;
+           allow passwd_t passwd_exec_t:file { entrypoint execute getattr ioctl lock map open read };
 
 2. Текущий домен процесса имеет право **execute** к типу файла, который является точкой входа (entry point). Пример:
 
-        # sesearch -A -s user_t -t passwd_exec_t -c file
-           allow user_t passwd_exec_t : file { ioctl read getattr map execute execute_no_trans open } ;
+        # sesearch -A -s unconfined_t -t passwd_exec_t -c file
+           allow unconfined_t passwd_exec_t:file { execute execute_no_trans getattr ioctl map open read };
 
 3. Текущий домен процесса имеет право **transition** к новому домену. Пример:
 
-        # sesearch -A -s user_t -t passwd_t -c process
-           allow user_t passwd_t : process transition ;
+        # sesearch -A -s unconfined_t -t passwd_t -c process
+           allow unconfined_t passwd_t:process transition;
 
-### Инициирование перехода домена по умолчанию
+#### Инициирование перехода домена по умолчанию
 
-        # sesearch -T -s user_t -t passwd_exec_t
-           type_transition user_t passwd_exec_t : process passwd_t;
+        $ sesearch --type_trans -s unconfined_t -t passwd_exec_t
+        type_transition unconfined_t passwd_exec_t:process passwd_t;
 
 ## Аудит
 
