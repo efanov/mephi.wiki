@@ -26,32 +26,35 @@
         $ ls -l /etc/selinux/
         $ ls -l /etc/selinux/targeted/
 
-## Контексты важных файлов, процессов и сетевых портов
+## Контексты безопасности
 
-1. Изучите контексты безопасности некоторых важных файлов и каталогов:
+1. Изучите контекст безопасности пользователя:
 
-        $ ls -Z /etc
-        ...
-        drwxr-x---. root root    system_u:object_r:auditd_etc_t:s0 audit
-        -rw-r--r--. root root    system_u:object_r:etc_t:s0       fstab
-        -rw-r--r--. root root    system_u:object_r:passwd_file_t:s0 group
-        -rw-r--r--. root root    system_u:object_r:hostname_etc_t:s0 hostname
-        -rw-r--r--. root root    system_u:object_r:net_conf_t:s0  hosts
-        drwxr-xr-x. root root    system_u:object_r:httpd_config_t:s0 httpd
-        -rw-r--r--. root root    system_u:object_r:etc_t:s0       login.defs
-        drwxr-xr-x. root root    system_u:object_r:etc_t:s0       pam.d
-        -rw-r--r--. root root    system_u:object_r:passwd_file_t:s0 passwd
-        drwxr-xr-x. root root    system_u:object_r:selinux_config_t:s0 selinux
-        ----------. root root    system_u:object_r:shadow_t:s0    shadow
-        -r--r-----. root root    system_u:object_r:etc_t:s0       sudoers
-        drwxr-xr-x. root root    system_u:object_r:etc_t:s0       systemd
-        drwxr-xr-x. root root    system_u:object_r:system_conf_t:s0 yum.repos.d
-        ...
-        $ ls -Z /bin/passwd /sbin/useradd 
-        -rwsr-xr-x. root root system_u:object_r:passwd_exec_t:s0  /bin/passwd
-        -rwxr-x---. root root system_u:object_r:useradd_exec_t:s0 /sbin/useradd
+        $ id -Z
+        unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
 
-1. Изучите контексты безопасности некоторых важных системных процессов:
+1. Изучите контексты безопасности некоторых файлов:
+
+        $ ls -Z /etc/passwd /etc/group /etc/shadow
+        system_u:object_r:passwd_file_t:s0 /etc/group
+        system_u:object_r:passwd_file_t:s0 /etc/passwd
+             system_u:object_r:shadow_t:s0 /etc/shadow
+        $ ls -Z /etc/login.defs /etc/sudoers
+        system_u:object_r:etc_t:s0 /etc/login.defs
+        system_u:object_r:etc_t:s0 /etc/sudoers
+        $ ls -Z /usr/bin/passwd 
+        system_u:object_r:passwd_exec_t:s0 /usr/bin/passwd
+        $ ls -Z /usr/sbin/useradd 
+        system_u:object_r:useradd_exec_t:s0 /usr/sbin/useradd
+
+1. Контексты безопасности файлов хранятся в расширенных атрибутах (extended attributes) файловой системы ext4 в пространстве **security.selinux**:
+
+        $ getfattr -n security.selinux /etc/passwd
+        getfattr: Removing leading '/' from absolute path names
+        # file: etc/passwd
+        security.selinux="system_u:object_r:passwd_file_t:s0"
+
+1. Изучите контексты безопасности некоторых системных процессов:
 
         $ ps Zaux
         LABEL                           USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
@@ -65,21 +68,16 @@
 
 1. Изучите контекст безопасности процесса смены пароля пользователя:
 
-        $ ps Zaux | grep ' passwd'
-        unconfined_u:unconfined_r:passwd_t:s0-s0:c0.c1023 root 16478 0.0  0.0 219324 2944 pts/0 S+ 01:36   0:00 passwd
+        $ ps Z $(pgrep passwd)
+        LABEL                               PID TTY      STAT   TIME COMMAND
+        unconfined_u:unconfined_r:passwd_t:s0-s0:c0.c1023 76307 pts/2 S+   0:00 passwd
 
-1. Изучите контексты безопасности некоторых важных сетевых портов:
+1. Изучите контексты безопасности некоторых сетевых портов:
 
-        # netstat -Ztulpen
+        # netstat -tnlpZ
         Active Internet connections (only servers)
-        Proto Recv-Q Send-Q Local Address           Foreign Address         State       User       Inode      PID/Program name     Security Context                                 
-        tcp        0      0 0.0.0.0:111             0.0.0.0:*               LISTEN      0          29469      1/systemd            system_u:system_r:init_t:s0                       
-        tcp        0      0 0.0.0.0:22              0.0.0.0:*               LISTEN      0          43626      5766/sshd            system_u:system_r:sshd_t:s0-s0:c0.c1023           
-        tcp        0      0 127.0.0.1:25            0.0.0.0:*               LISTEN      0          45651      5887/master          system_u:system_r:postfix_master_t:s0             
-        ...
-        tcp6       0      0 :::80                   :::*                    LISTEN      0          225235     12663/httpd          system_u:system_r:httpd_t:s0                      
-        tcp6       0      0 :::443                  :::*                    LISTEN      0          225243     12663/httpd          system_u:system_r:httpd_t:s0                      
-        ...
+        Proto Recv-Q Send-Q Local Address           Foreign Address         State       PID/Program name     Security Context                                 
+        tcp6       0      0 :::80                   :::*                    LISTEN      717/httpd            system_u:system_r:httpd_t:s0
 
 ## Состояние системы
 
@@ -226,7 +224,7 @@ Commons: 1
 
 1. Изучите назначение контекста файлам. Наследование по умолчанию. Создайте новый файл. Определите его контекст. Определите контекст каталога, в котором был создан файл.
 1. Копирование и перемещение файла внутри и за пределы файловой системы.
-1. Контекст файловой системы. Назначение контекста при монтировании файловой системы. Опиции команды mount: context и defcontext.
+1. Контекст файловой системы. Назначение контекста при монтировании файловой системы. Опции команды mount: context и defcontext.
 1. Изменение контекста файла. Временное изменение контекста файла. [Команда chcon](https://docs.fedoraproject.org/ru-RU/Fedora/13/html/Security-Enhanced_Linux/sect-Security-Enhanced_Linux-Working_with_SELinux-SELinux_Contexts_Labeling_Files.html).
 1. Резервные копии. Сохранение и восстановление расширенных атрибутов.
 1. Изменение контекста файла (постоянное). Команда [semanage fcontext](https://docs.fedoraproject.org/ru-RU/Fedora/13/html/Security-Enhanced_Linux/sect-Security-Enhanced_Linux-SELinux_Contexts_Labeling_Files-Persistent_Changes_semanage_fcontext.html).
