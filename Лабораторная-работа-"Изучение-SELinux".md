@@ -66,6 +66,10 @@
         system_u:system_r:systemd_logind_t:s0 root 4640 0.0  0.0  26452  1700 ?        Ss   апр19   0:01 /usr/lib/systemd/systemd-logind
         ...
 
+Изучите информацию, которую предоставляет файловая система /proc:
+
+        $ ls /proc/$$/attr
+
 1. Изучите контекст безопасности процесса смены пароля пользователя:
 
         $ ps Z $(pgrep passwd)
