@@ -45,3 +45,5 @@ $ chmod 711 ~
 # getsebool -a | grep home
 # setsebool -P httpd_enable_homedirs on
 ```
+
+https://www.youtube.com/watch?v=eIF9sxJbWGw
