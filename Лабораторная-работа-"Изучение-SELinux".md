@@ -313,4 +313,5 @@ Commons: 1
 1. http://man7.org/linux/man-pages/man8/semanage-boolean.8.html
 1. http://man7.org/linux/man-pages/man8/semanage-login.8.html
 1. http://man7.org/linux/man-pages/man8/semanage-user.8.html
-
+1. http://man7.org/linux/man-pages/man1/audit2why.1.html
+1. http://man7.org/linux/man-pages/man8/ausearch.8.html
