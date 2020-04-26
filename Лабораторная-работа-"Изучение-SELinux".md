@@ -300,3 +300,17 @@ Commons: 1
 1. [Demystifying SELinux Part II: Who’s Policy Is It Anyway?](http://conferences.oreilly.com/oscon/oscon2014/public/schedule/detail/34773) [видео](https://www.youtube.com/watch?v=3YMSG-lfPfg)
 1. [SELinux Sandbox](https://people.redhat.com/tscherf/articles/lm_en_selinux.pdf)
 1. [SELinux Coloring Book](https://people.redhat.com/duffy/selinux/selinux-coloring-book_A4-Stapled.pdf) ([в виде статьи](https://opensource.com/business/13/11/selinux-policy-guide))
+1. http://man7.org/linux/man-pages/man8/selinux.8.html
+1. http://man7.org/linux/man-pages/man8/sestatus.8.html
+1. http://man7.org/linux/man-pages/man8/setenforce.8.html
+1. http://man7.org/linux/man-pages/man8/getenforce.8.html
+1. http://man7.org/linux/man-pages/man8/semanage-fcontext.8.html
+1. http://man7.org/linux/man-pages/man8/restorecon.8.html
+1. http://man7.org/linux/man-pages/man1/chcon.1.html
+1. http://man7.org/linux/man-pages/man8/booleans.8.html
+1. http://man7.org/linux/man-pages/man8/getsebool.8.html
+1. http://man7.org/linux/man-pages/man8/setsebool.8.html
+1. http://man7.org/linux/man-pages/man8/semanage-boolean.8.html
+1. http://man7.org/linux/man-pages/man8/semanage-login.8.html
+1. http://man7.org/linux/man-pages/man8/semanage-user.8.html
+
