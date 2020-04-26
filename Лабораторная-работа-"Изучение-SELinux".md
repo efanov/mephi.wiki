@@ -47,7 +47,7 @@
         $ ls -Z /usr/sbin/useradd 
         system_u:object_r:useradd_exec_t:s0 /usr/sbin/useradd
 
-1. Контексты безопасности файлов хранятся в расширенных атрибутах (extended attributes) файловой системы ext4 в пространстве **security.selinux**:
+1. Контексты безопасности файлов хранятся в расширенных атрибутах (extended attributes) (структура [struct ext4_xattr_entry](https://elixir.bootlin.com/linux/v4.18/source/fs/ext4/xattr.h#L44)) файловой системы ext4 в пространстве **security.selinux**:
 
         $ getfattr -n security.selinux /etc/passwd
         getfattr: Removing leading '/' from absolute path names
