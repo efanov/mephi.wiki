@@ -155,9 +155,6 @@
 1. Добейтесь ситуации, когда функция **pam_authenticate()** завершается успешно, а функция **pam_acct_mgmt()** завершается с ошибкой. Используйте команды **passwd** (ключи l, u, e) и **chage -E**.
 
 # Литература
-1. [Linux-PAM](http://www.linux-pam.org/)
-1. [PAM Аутентификация на заказ](http://wiki.linuxformat.ru/wiki/LXF83:Hardcore_Linux)
-1. [Эксперименты c PAM](http://wiki.linuxformat.ru/wiki/LXF99:%D0%90%D1%83%D1%82%D0%B5%D0%BD%D1%82%D0%B8%D1%84%D0%B8%D0%BA%D0%B0%D1%86%D0%B8%D1%8F), [How PAM works](http://www.tuxradar.com/content/how-pam-works)
-1. [Securing Applications on Linux with PAM](http://www.linuxjournal.com/article/5940?page=0,0)
-1. [Основы и настройка PAM](https://www.ibm.com/developerworks/ru/library/l-pam/)
-1. Writing PAM Modules [1](http://www.linuxdevcenter.com/pub/a/linux/2002/05/02/pam_modules.html), [2](http://www.linuxdevcenter.com/pub/a/linux/2002/05/23/pam_modules.html), [3](http://www.linuxdevcenter.com/pub/a/linux/2002/05/30/pam_modules.html)
+1. https://www.man7.org/linux/man-pages/man8/pam.8.html
+1. https://www.man7.org/linux/man-pages/man5/pam.d.5.html
+1. https://www.man7.org/linux/man-pages/man3/pam.3.html
