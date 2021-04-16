@@ -1,21 +1,21 @@
+```sh
+
 $ id
 uid=1001(user1) gid=1001(user1) groups=1001(user1) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
 [user1@localhost ~]$ pwd
 /home/user1
-[user1@localhost ~]$ touch file1
+$ touch file1
 
 # auditctl -D
 No rules
-[root@localhost Work]# auditctl -w /home/user1/file1  -p war -k user1_file1
-[root@localhost Work]# auditctl -l
+# auditctl -w /home/user1/file1  -p war -k user1_file1
+# auditctl -l
 -w /home/user1/file1 -p rwa -k user1_file1
 
-
 $ echo 'Hello, world!' > file1 
-[user1@localhost ~]$ cat file1 
+$ cat file1 
 Hello, world!
-[user1@localhost ~]$ chmod 600 file1 
-
+$ chmod 600 file1 
 
 # aureport 
 
@@ -56,8 +56,6 @@ Authentication Report
 1. 04/21/2020 02:28:45 user1 localhost.localdomain pts/0 /usr/bin/su yes 1793
 2. 04/21/2020 02:36:14 user1 localhost.localdomain tty3 /usr/bin/login yes 1812
 
-
-
 # aureport --user -ts recent -i
 
 User ID Report
@@ -93,7 +91,6 @@ User ID Report
 27. 04/21/2020 02:36:18 user1 tty3 localhost.localdomain /usr/bin/login 1826
 28. 04/21/2020 02:36:18 user1 tty3 localhost.localdomain /usr/bin/login 1827
 
-
 # aureport --file -ts today -i
 
 File Report
@@ -110,7 +107,6 @@ File Report
 1377. 04/21/2020 02:30:03 file1 lgetxattr yes /usr/bin/ls defanov 1804
 1378. 04/21/2020 02:30:03 file1 getxattr no /usr/bin/ls defanov 1805
 
-
 # aureport --file -ts today -i --summary
 
 File Summary Report
@@ -120,7 +116,6 @@ total  file
 ...
 9  file1
 
-
 # ausearch --uid 1001 -ts recent
 ----
 time->Tue Apr 21 03:02:58 2020
@@ -129,7 +124,6 @@ type=PATH msg=audit(1587427378.142:1847): item=0 name="file1" inode=413903 dev=0
 type=CWD msg=audit(1587427378.142:1847): cwd="/home/user1"
 type=SYSCALL msg=audit(1587427378.142:1847): arch=c000003e syscall=268 success=yes exit=0 a0=ffffff9c a1=56297e2b8500 a2=180 a3=fff items=1 ppid=5171 pid=5227 auid=1000 uid=1001 gid=1001 euid=1001 suid=1001 fsuid=1001 egid=1001 sgid=1001 fsgid=1001 tty=pts0 ses=3 comm="chmod" exe="/usr/bin/chmod" subj=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023 key="user1_file1"
 
-
 # aureport --file -ts recent
 
 File Report
@@ -137,11 +131,8 @@ File Report
 # date time file syscall success exe auid event
 ===============================================
 1. 04/21/2020 03:02:58 file1 268 yes /usr/bin/chmod 1000 1847
-[root@localhost Work]# 
-[root@localhost Work]# 
-[root@localhost Work]# 
-[root@localhost Work]# 
-[root@localhost Work]# ausearch -a 1847
+
+# ausearch -a 1847
 ----
 time->Tue Apr 21 03:02:58 2020
 type=PROCTITLE msg=audit(1587427378.142:1847): proctitle=63686D6F64003630300066696C6531
@@ -149,6 +140,4 @@ type=PATH msg=audit(1587427378.142:1847): item=0 name="file1" inode=413903 dev=0
 type=CWD msg=audit(1587427378.142:1847): cwd="/home/user1"
 type=SYSCALL msg=audit(1587427378.142:1847): arch=c000003e syscall=268 success=yes exit=0 a0=ffffff9c a1=56297e2b8500 a2=180 a3=fff items=1 ppid=5171 pid=5227 auid=1000 uid=1001 gid=1001 euid=1001 suid=1001 fsuid=1001 egid=1001 sgid=1001 fsgid=1001 tty=pts0 ses=3 comm="chmod" exe="/usr/bin/chmod" subj=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023 key="user1_file1"
 
-
-
-
+```
