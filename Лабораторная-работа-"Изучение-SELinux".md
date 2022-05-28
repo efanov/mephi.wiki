@@ -150,6 +150,8 @@
 
 1. Изучите классы объектов файловой системы. Выведите информацию о классе **file** и видах доступа. Сколько видов доступа?
 
+#### для старых версий
+
         # seinfo -cfile -x
         file
            append
@@ -205,6 +207,62 @@ Commons: 1
 ```
 
 1. Изучите виды доступа для других классов: **dir**, **blk_file**, **chr_file**, **lnk_file**, **fifo_file**, **sock_file**, **filesystem**.
+
+1. Сравните виды доступа классов **file** и **dir**.
+
+```sh
+$ seinfo | grep 'Policy Version'
+Policy Version:             32 (MLS enabled)
+$ seinfo -c file -x
+
+Classes: 1
+   class file
+inherits file
+{
+	entrypoint
+	execute_no_trans
+}
+$ seinfo -c dir -x
+
+Classes: 1
+   class dir
+inherits file
+{
+	add_name
+	search
+	remove_name
+	reparent
+	rmdir
+}
+$ seinfo --common file -x
+
+Commons: 1
+   common file
+{
+	swapon
+	relabelto
+	map
+	quotaon
+	execmod
+	lock
+	append
+	audit_access
+	setattr
+	ioctl
+	mounton
+	link
+	execute
+	rename
+	relabelfrom
+	read
+	create
+	write
+	unlink
+	getattr
+	open
+}
+
+```
 
 ## Управление контекстами безопасности файлов
 
