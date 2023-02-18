@@ -72,9 +72,9 @@ Journal start:            0
 
 # losetup --find --show fs.img
 /dev/loop0
-[root@localhost file_system]# losetup --list
+# losetup --list
 NAME       SIZELIMIT OFFSET AUTOCLEAR RO BACK-FILE                             DIO LOG-SEC
-/dev/loop0         0      0         0  0 /home/defanov/Work/file_system/fs.img   0     512
+/dev/loop0         0      0         0  0 /root/fs.img   0     512
 
 # mount fs.img /mnt
 # echo 'Extent'>/mnt/file_ext4
@@ -175,7 +175,7 @@ Extended attributes:
 EXTENTS:
 (0-1):5123-5124
 
-Как формируются экстенты - непонятно. Нужны большие файлы.
+Как формируются экстенты - непонятно. В i_block записывается заголовок экстента 0xF30A. Нужны большие файлы.
 
 debugfs:  blocks <12>
 5121 5122 
