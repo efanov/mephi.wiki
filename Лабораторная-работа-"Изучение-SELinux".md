@@ -348,6 +348,12 @@ Commons: 1
 Пример: seinfo | grep -E '(dontaudit|allow)'.
 Команда audit2allow.
 
+### Оформление результатов лабораторной работы
+
+Необходимо разработать скрипт "Управление SELinux" со страницы [[Задание: разработка сценариев управления средствами безопасности]].
+
+Загрузите получившийся скрипт в собственный репозиторий на GitHub.
+
 # Литература
 1. [Документация по SELinux на русском языке](https://docs.fedoraproject.org/ru-RU/Fedora/13/html/Security-Enhanced_Linux/index.html)
 1. [Видеолекция по SELinux](https://www.youtube.com/watch?v=JZH42p6d8_A)
