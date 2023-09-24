@@ -9,10 +9,11 @@
 
 ### Подготовка
 
-* [OpenNET](https://www.opennet.ru) — отличный источник информации по Linux на русском языке.
-* [Linux — кратко обо всём](http://www.freesource.info/wiki/Stat'i/KratkoOboVsjom/Linux).
-* [Шпаргалка начинающего линуксоида](https://www.k-max.name/linux/osnovnye-komandy-linux-ili-shpargalka-nachinayushhego-linuksojda).
-* [Искусство командной строки](https://github.com/jlevy/the-art-of-command-line/blob/master/README-ru.md).
+- [OpenNET](https://www.opennet.ru) — отличный источник информации по Linux на русском языке
+- [Linux — кратко обо всём](http://www.freesource.info/wiki/Stat'i/KratkoOboVsjom/Linux)
+- [Шпаргалка начинающего линуксоида](https://www.k-max.name/linux/osnovnye-komandy-linux-ili-shpargalka-nachinayushhego-linuksojda)
+- [Искусство командной строки](https://github.com/jlevy/the-art-of-command-line/blob/master/README-ru.md)
+- [The Bash Guide](https://guide.bash.academy)
 
 Если смысл вводимой команды вам непонятен, воспользуйтесь сервисом [ExplainShell](https://explainshell.com).
 
