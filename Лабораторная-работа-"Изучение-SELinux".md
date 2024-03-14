@@ -2,15 +2,20 @@
 Изучить систему мандатного управления доступом SELinux (Security Enhanced Linux).
 
 # Задачи
-* Изучить назначение, состав и возможности SELinux.
-* Изучить API, научиться писать программы, использующие SELinux (_в будущем_).
-* Научиться создавать собственные модули безопасности (_в будущем_).
+* Изучить назначение, состав и возможности политики безопасности SELinux.
+* Изучить средства администрирования SELinux.
+* Изучить связь SELinux с системой аудита.
+* Изучить технику изменения контекстов файлов на примере работы web-сервера Apache.
 
 # Обзор
 Расположение файлов:
 * Конфигурационные файлы: `/etc/selinux/config`, `/etc/selinux/targeted/setrans.conf`.
 * Политика безопасности: `/etc/selinux/targeted/policy/policy.29`.
 * Расположение модулей: `/etc/selinux/targeted/modules/`.
+
+Команды, изучаемые в работе: `setenforce`, `getenforce`, `getsebool`, `seinfo`, `semanage fcontext`, `restorecon`, `sesearch`, `sestatus`.
+
+Вспомогательные команды: `readelf`, `ldd`, `getfattr`, `ausearch`, `curl`.
 
 # Задание
 
@@ -97,7 +102,7 @@ $ ldd /bin/ls | grep selinux
 
 Информацию о состоянии SELinux можно получить различными способами.
 
-Утилита **sestatus** выводит информацию о режиме работы SELinux, о текущей политике безопасности, об основных каталогах.
+Утилита `sestatus` выводит информацию о состоянии SELinux и текущей политике безопасности.
 
 1. Выведите информацию о состоянии системы с помощью команд getenforce и sestatus. 
 
@@ -116,7 +121,7 @@ $ ldd /bin/ls | grep selinux
         $ cat /sys/fs/selinux/enforce
         1
 
-1. Изучите различные режимы работы SELinux: disabled, permissive, enforcing. Для этого изменяйте конфигурационный файл /etc/selinux/config, перезагружайте систему и наблюдайте изменения.
+1. Изучите два режима работы SELinux: permissive и enforcing. Для этого изменяйте конфигурационный файл /etc/selinux/config, перезагружайте систему и наблюдайте изменения.
 
 1. Изучите способы изменения режима работы SELinux: setenforce 1, echo 1 > /sys/fs/selinux/enforce.
 
@@ -134,7 +139,7 @@ $ ldd /bin/ls | grep selinux
 
 ## Политика безопасности и классы объектов
 
-Утилита **seinfo** выводит информацию о политике безопасности, о классах объектов и видах доступа.
+Утилита `seinfo` выводит информацию об элементах политики безопасности, о классах объектов и видах доступа.
 
 1. Выведите общую информацию о политике безопасности.
 
@@ -172,7 +177,7 @@ _Сколько видов доступа?_
 
 #### для Fedora 31
 
-```sh
+```
 # seinfo --class | grep file
    blk_file
    chr_file
@@ -223,7 +228,7 @@ Commons: 1
 
 1. Сравните виды доступа классов **file** и **dir**.
 
-```sh
+```
 $ seinfo | grep 'Policy Version'
 Policy Version:             32 (MLS enabled)
 $ seinfo -c file -x
@@ -408,8 +413,6 @@ _Что является причиной запрета доступа?_
 
 ### Восстановление работы web-сервера Apache
 
-_Здесь ещё можно sesearch поискать правила._
-
 Добавьте правильный тип для новой директории сайта:
 
 ```
@@ -419,6 +422,8 @@ _Здесь ещё можно sesearch поискать правила._
 ```
 
 Обратите внимание, что команда `semanage fcontext` с ключом добавления `-a` только создаёт новую запись, но не изменяет типа директории!
+
+Восстановите правильные контексты.
 
 ```
 # restorecon -Rv /www/
@@ -439,7 +444,7 @@ $ curl 127.0.0.1/
 
 ## Переходы
 
-Утилита **sesearch** выводит информацию о правилах политики безопасности.
+Утилита `sesearch` позволяет искать правила в политике безопасности по заданным критериям.
 
 ### Переход типа
 
@@ -457,12 +462,14 @@ $ curl 127.0.0.1/
         
 ### Переход домена
 
-Рассмотрим механизм перехода (изменения) домена на примере смены пользователем своего пароля с помощью команды **passwd**.
+Рассмотрим механизм перехода (изменения) домена на примере смены пользователем своего пароля с помощью команды `passwd`.
 
 #### Разрешение процессу в домене **passwd_t** изменить файл с типом **shadow_t**
 
-        $ sesearch --allow --source passwd_t --target shadow_t --class file
-        allow passwd_t shadow_t:file { append create getattr ioctl link lock map open read relabelfrom relabelto rename setattr unlink write };
+```
+$ sesearch --allow --source passwd_t --target shadow_t --class file
+allow passwd_t shadow_t:file { append create getattr ioctl link lock map open read relabelfrom relabelto rename setattr unlink write };
+```
 
 #### Условия для выполнения перехода домена
 
@@ -488,13 +495,13 @@ $ curl 127.0.0.1/
 
 ## Аудит
 
-Пример: ausearch -m avc -ts recent. 
-Правило dontaudit. 
-Пример: seinfo | grep -E '(dontaudit|allow)'.
-Команда audit2allow.
+```
+$ seinfo | grep -E '(dontaudit|allow)'.
+```
 
+```
 # ausearch -m avc,user_avc,selinux_err -ts recent
-
+```
 
 # Источники
 1. [Документация по SELinux на русском языке](https://docs.fedoraproject.org/ru-RU/Fedora/13/html/Security-Enhanced_Linux/index.html)
