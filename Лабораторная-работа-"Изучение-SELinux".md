@@ -14,13 +14,21 @@
 
 # Задание
 
-## Использование SELinux
-1. Определите, использует ли данная программа систему SELinux, или нет:
+## Определение SELinux-aware программ
 
-        $ ldd /bin/ls | grep selinux
-        	libselinux.so.1 => /lib64/libselinux.so.1 (0x00007f13a075c000)
+Все программы можно условно поделить на те, которые используют SELinux (т.н. SELinux-aware), и те, которые даже не подозревают, что выполняются в системе с работающим SELinux.
+
+Чтобы понять, использует ли данная программа систему SELinux, или нет, нужно определить, была ли программа динамически слинкована с библиотекой libselinux. Это можно сделать двумя способами:
+
+```
+$ readelf -d /bin/ls | grep selinux
+ 0x0000000000000001 (NEEDED)             Shared library: [libselinux.so.1]
+$ ldd /bin/ls | grep selinux
+	libselinux.so.1 => /lib64/libselinux.so.1 (0x00007f67344c5000)
+```
 
 ## Расположение в файловой системе
+
 1. Изучите содержимое каталогов, в которых хранятся библиотеки и модули:
 
         $ ls -l /etc/selinux/
@@ -33,7 +41,7 @@
         $ id -Z
         unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
 
-1. Изучите контексты безопасности некоторых файлов:
+1. Изучите контексты безопасности некоторых важных программ и конфигурационных файлов:
 
         $ ls -Z /etc/passwd /etc/group /etc/shadow
         system_u:object_r:passwd_file_t:s0 /etc/group
@@ -46,6 +54,8 @@
         system_u:object_r:passwd_exec_t:s0 /usr/bin/passwd
         $ ls -Z /usr/sbin/useradd 
         system_u:object_r:useradd_exec_t:s0 /usr/sbin/useradd
+
+Обратите внимание на то, что файлам /etc/passwd и /etc/shadow присвоены разные типы!
 
 1. Контексты безопасности файлов хранятся в расширенных атрибутах (extended attributes) (структура [struct ext4_xattr_entry](https://elixir.bootlin.com/linux/v4.18/source/fs/ext4/xattr.h#L44)) файловой системы ext4 в пространстве **security.selinux**:
 
@@ -66,11 +76,11 @@
         system_u:system_r:systemd_logind_t:s0 root 4640 0.0  0.0  26452  1700 ?        Ss   апр19   0:01 /usr/lib/systemd/systemd-logind
         ...
 
-Изучите информацию, которую предоставляет файловая система /proc:
+1. Изучите информацию, которую предоставляет файловая система /proc:
 
         $ ls /proc/$$/attr
 
-1. Изучите контекст безопасности процесса смены пароля пользователя:
+1. Изучите контекст безопасности процесса, в котором выполняется программа смены пароля пользователя. Для этого в одном терминале запустите программу passwd, а в другом выполните:
 
         $ ps Z $(pgrep passwd)
         LABEL                               PID TTY      STAT   TIME COMMAND
@@ -83,9 +93,9 @@
         Proto Recv-Q Send-Q Local Address           Foreign Address         State       PID/Program name     Security Context                                 
         tcp6       0      0 :::80                   :::*                    LISTEN      717/httpd            system_u:system_r:httpd_t:s0
 
-## Состояние системы
+## Состояние SELinux
 
-Информацию о состоянии системы можно получить различными способами.
+Информацию о состоянии SELinux можно получить различными способами.
 
 Утилита **sestatus** выводит информацию о режиме работы SELinux, о текущей политике безопасности, об основных каталогах.
 
@@ -109,6 +119,7 @@
 1. Изучите различные режимы работы SELinux: disabled, permissive, enforcing. Для этого изменяйте конфигурационный файл /etc/selinux/config, перезагружайте систему и наблюдайте изменения.
 
 1. Изучите способы изменения режима работы SELinux: setenforce 1, echo 1 > /sys/fs/selinux/enforce.
+
 1. Изучите параметры сборки ядра (CONFIG_SECURITY_SELINUX_DEVELOP, CONFIG_SECURITY_SELINUX_BOOTPARAM).
 
 ## Переключатели (booleans)
@@ -121,7 +132,7 @@
         httpd_read_user_content --> off
         ...
 
-## Изучение политики безопасности
+## Политика безопасности и классы объектов
 
 Утилита **seinfo** выводит информацию о политике безопасности, о классах объектов и видах доступа.
 
@@ -148,7 +159,9 @@
         Netifcon:            0    Nodecon:             0
         Permissives:         1    Polcap:              2
 
-1. Изучите классы объектов файловой системы. Выведите информацию о классе **file** и видах доступа. Сколько видов доступа?
+1. Изучите классы объектов файловой системы. Выведите информацию о классе **file** и поддерживаемых видах доступа. 
+
+_Сколько видов доступа?_
 
 #### для старых версий
 
@@ -347,6 +360,9 @@ Commons: 1
 Правило dontaudit. 
 Пример: seinfo | grep -E '(dontaudit|allow)'.
 Команда audit2allow.
+
+# ausearch -m avc,user_avc,selinux_err -ts recent
+
 
 # Источники
 1. [Документация по SELinux на русском языке](https://docs.fedoraproject.org/ru-RU/Fedora/13/html/Security-Enhanced_Linux/index.html)
