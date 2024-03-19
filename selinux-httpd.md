@@ -159,7 +159,9 @@ If you want to allow httpd to have getattr access on the index.html file
 Then you need to change the label on /www/index.html
 Do
 
+```
 # semanage fcontext -a -t FILE_TYPE '/www/index.html'
+```
 
 where FILE_TYPE is one of the following: NetworkManager_exec_t, ...
 
@@ -171,6 +173,81 @@ You can generate a local policy module to allow this access.
 Do
 allow this access for now by executing:
 
+```
 # ausearch -c 'httpd' --raw | audit2allow -M my-httpd
 
 # semodule -X 300 -i my-httpd.pp
+```
+
+## Ограничение root
+
+
+yum install -y policycoreutils policycoreutils-devel setools-console setroubleshoot
+
+pwd
+/root
+
+Директория для создания модуля
+mkdir mephi_selinux
+cd mephi_selinux
+
+Создать базовый файл для модуля
+# cat mephi_selinux.te 
+policy_module(mephi_selinux, 1.0)
+require {
+	type unconfined_t;
+	type setroubleshootd_t;
+}
+type mephi_selinux_t;
+fs_associate(mephi_selinux_t);
+allow unconfined_t mephi_selinux_t:dir relabelto;
+allow unconfined_t mephi_selinux_t:{ file dir } { relabelto getattr read };
+#allow setroubleshootd_t mephi_selinux_t:{ file dir } getattr;
+
+Скомпилировать файл
+ln -s /usr/share/selinux/devel/Makefile .
+make mephi_selinux.pp
+
+Загрузить политику
+semodule -i mephi_selinux.pp
+semodule -l | grep mephi_selinux
+
+Создать тестовую директорию
+mkdir -m 777 /mephi_selinux
+chcon -t private_files_t /mephi_selinux
+
+Проверить изменения
+ls -Z /mephi_selinux - запрещает читать содержимое
+
+Ищем события
+ausearch -m AVC -ts recent | audit2allow 
+
+Добавляем правила
+vim mephi_selinux.te
+make mephi_selinux.pp
+semodule -r mephi_selinux
+semodule -i mephi_selinux.pp 
+chcon -t mephi_selinux_t /mephi_selinux - куда делся тип?
+
+ls -Z /mephi_selinux - теперь нужно право read
+ausearch -m AVC -ts recent | audit2allow 
+
+Чтобы ускорить процесс отладки
+setenforce 0
+
+Создаём скрипт
+
+ls -lZ /mephi_selinux
+chmod 777 /mephi_selinux
+touch /mephi_selinux/file1
+echo Hello > /mephi_selinux/file1
+echo MEPhI >> /mephi_selinux/file1
+chmod 640 /mephi_selinux/file1
+mkdir /mephi_selinux/dir1
+rmdir /mephi_selinux/dir1
+rm /mephi_selinux/file1
+chcon -t unconfined_t /mephi_selinux
+
+setenforce 1
+
+https://www.youtube.com/watch?v=gwrOKv79sVk
