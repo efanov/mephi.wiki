@@ -147,6 +147,25 @@ git init
 
     <img width="1024" alt="Screenshot 2024-09-08 at 17 33 33" src="https://github.com/user-attachments/assets/b1cc6b51-9af9-4d56-b163-d3ba2945c659">
 
+В виртуальной машине перейдите в папку `~/projects` и склонируйте к себе репозиторий:
+
+```sh
+cd ~/projects
+git clone git@github.com:<username>/pyara.git
+```
+
+Вы также можете склонировать репозиторий без форка:
+
+```sh
+git clone git@github.com:efanov/pyara.git
+```
+
+или
+
+```sh
+git clone https://github.com/efanov/pyara.git
+```
+
 [Соответствующая глава из книги по Git](https://git-scm.com/book/ru/v2/%D0%9E%D1%81%D0%BD%D0%BE%D0%B2%D1%8B-Git-%D0%A1%D0%BE%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5-Git-%D1%80%D0%B5%D0%BF%D0%BE%D0%B7%D0%B8%D1%82%D0%BE%D1%80%D0%B8%D1%8F)
 
 # Запись изменений в репозиторий
